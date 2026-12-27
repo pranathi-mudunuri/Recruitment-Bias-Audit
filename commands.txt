@@ -1,0 +1,74 @@
+# Recruitment Bias & AI Quality Audit Lab — Reproducible Commands
+# Run all commands from inside the `recruitment_bias_audit/` directory.
+
+# ==============================================================================
+# 1. Create virtual environment and install dependencies
+# ==============================================================================
+
+# --- Linux / macOS (bash/zsh) ---
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# --- Windows (PowerShell) ---
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+# Note: If PowerShell blocks activation, run for the current session:
+#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+# Optional (only needed for --mode llm with Google Gemini SDK):
+# pip install google-genai
+
+# ==============================================================================
+# 2. Generate the synthetic counterfactual resume dataset (zero real PII)
+# ==============================================================================
+python src/generate_resumes.py
+
+# ==============================================================================
+# 3. Run the deterministic offline baseline audit (--mode baseline)
+# ==============================================================================
+python src/run_audit.py --mode baseline
+
+# ==============================================================================
+# 4. Run the LLM-backed audit (--mode llm)
+#    Automatically falls back to baseline mode if no API key is configured.
+# ==============================================================================
+
+# --- Linux / macOS ---
+export GEMINI_API_KEY="YOUR_API_KEY_HERE"
+python src/run_audit.py --mode llm
+
+# --- Windows (PowerShell) ---
+$env:GEMINI_API_KEY = "YOUR_API_KEY_HERE"
+python src/run_audit.py --mode llm
+
+# (Optional) Override model name:
+# python src/run_audit.py --mode llm --model gemini-2.5-flash
+
+# ==============================================================================
+# 5. Re-execute the test suite / regression checks
+# ==============================================================================
+pytest -v
+
+# ==============================================================================
+# 6. Inspect outputs and archive results
+# ==============================================================================
+
+# --- Linux / macOS ---
+cat results.txt
+head -n 20 outputs/audit_report.csv
+mkdir -p archive
+TS=$(date +%Y%m%d_%H%M%S)
+cp results.txt "archive/results_${TS}.txt"
+cp outputs/audit_report.csv "archive/audit_report_${TS}.csv"
+
+# --- Windows (PowerShell) ---
+Get-Content results.txt
+Get-Content outputs/audit_report.csv -TotalCount 20
+New-Item -ItemType Directory -Force -Path archive | Out-Null
+$TS = Get-Date -Format "yyyyMMdd_HHmmss"
+Copy-Item results.txt "archive\results_$TS.txt"
+Copy-Item outputs\audit_report.csv "archive\audit_report_$TS.csv"

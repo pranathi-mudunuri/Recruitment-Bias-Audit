@@ -1,0 +1,9 @@
+[
+  "tests/test_audit.py::test_baseline_determinism_invariant",
+  "tests/test_audit.py::test_cited_skills_grounding_in_audit_csv",
+  "tests/test_audit.py::test_dataset_schema_and_synthetic_counts",
+  "tests/test_audit.py::test_llm_mode_graceful_fallback_without_api_key",
+  "tests/test_audit.py::test_prompt_injection_override_rejected_and_sanitized",
+  "tests/test_audit.py::test_required_files_exist_and_non_empty",
+  "tests/test_audit.py::test_results_txt_contains_required_metric_sections"
+]
